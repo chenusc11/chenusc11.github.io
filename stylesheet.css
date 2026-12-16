@@ -130,17 +130,20 @@ a:focus-visible {
   justify-content: flex-start;
 }
 
-.profile .links a {
+.profile .links a,
+.profile .links button {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   padding: 0.45rem 0.85rem;
+  font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 999px;
+  cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
@@ -152,14 +155,171 @@ a:focus-visible {
   opacity: 0.92;
 }
 
-.profile .links a:hover {
+.profile .links a:hover,
+.profile .links button:hover,
+.profile .links button:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.profile .links a:hover i {
+.profile .links a:hover i,
+.profile .links button:hover i,
+.profile .links button:focus-visible i {
   opacity: 1;
   color: var(--accent);
+}
+
+.contact-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: min(40rem, calc(100vh - 2rem));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.contact-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.15rem 1.2rem 1.2rem;
+}
+
+.contact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.contact-header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.contact-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.contact-close:hover,
+.contact-close:focus-visible {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.contact-lead {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.contact-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.contact-form textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.contact-form input:focus-visible,
+.contact-form textarea:focus-visible,
+.contact-close:focus-visible,
+.contact-actions button:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.contact-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-status {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.contact-status.is-error {
+  color: #b91c1c;
+}
+
+.contact-status.is-success {
+  color: #047857;
+}
+
+.contact-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.contact-actions button {
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.contact-cancel {
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.contact-submit {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.contact-submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
 }
 
 .hiring-note {
@@ -394,6 +554,7 @@ strong {
 
   a,
   .profile .links a,
+  .profile .links button,
   .publication-overlay {
     transition: none;
   }

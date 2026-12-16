@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="stylesheet.css?v=2">
+  <link rel="stylesheet" href="stylesheet.css?v=3">
 </head>
 
 <body>
@@ -27,7 +27,7 @@
         <p>I completed my PhD in the <a href="https://www.robots.ox.ac.uk/ActiveVision/index.html">Active Vision Laboratory</a> at the <a href="https://www.ox.ac.uk">University of Oxford</a>, supervised by <a href="https://www.robots.ox.ac.uk/~victor/">Prof. Victor Adrian Prisacariu</a>. During my PhD, I interned as a research scientist at <a href="https://nianticlabs.com">Niantic Labs</a> and <a href="https://about.meta.com/realitylabs/">Meta Reality Labs</a>.</p>
         <p>Previously, I led computer vision and computational photography projects for flagship Huawei and Honor phones as a senior AI algorithm engineer and team lead at <a href="https://www.huawei.com/">Huawei Technologies</a>. I earned my master’s and bachelor’s degrees in electrical engineering from the <a href="https://minghsiehece.usc.edu">University of Southern California</a>.</p>
         <div class="links">
-          <a href="mailto:shuaic@robots.ox.ac.uk" title="Email"><i class="fas fa-envelope" aria-hidden="true"></i> Email</a>
+          <button type="button" class="contact-open" title="Contact" aria-haspopup="dialog" aria-controls="contact-dialog"><i class="fas fa-envelope" aria-hidden="true"></i> Contact</button>
           <a href="data/Shuai_Chen_CV.pdf" title="Curriculum Vitae"><i class="fas fa-file-pdf" aria-hidden="true"></i> CV</a>
           <a href="https://scholar.google.com/citations?user=c0xTh_YAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" title="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i> Scholar</a>
           <a href="https://www.linkedin.com/in/shuai-chen-0299894b/" target="_blank" rel="noopener noreferrer" title="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i> LinkedIn</a>
@@ -383,6 +383,36 @@
     <footer class="site-footer">Website template borrowed from <a href="https://jonbarron.info">Jon Barron</a>.</footer>
   </div>
 
+  <dialog id="contact-dialog" class="contact-dialog" aria-labelledby="contact-title">
+    <form id="contact-form" class="contact-form" novalidate>
+      <div class="contact-header">
+        <h2 id="contact-title">Contact</h2>
+        <button type="button" class="contact-close" data-close-contact aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <p class="contact-lead">Send a note about research, collaboration, or other enquiries. I reply by email.</p>
+      <label>
+        Name
+        <input type="text" name="name" autocomplete="name" maxlength="120" required>
+      </label>
+      <label>
+        Your email
+        <input type="email" name="email" autocomplete="email" maxlength="200" required>
+      </label>
+      <label>
+        Message
+        <textarea name="message" rows="5" maxlength="4000" required></textarea>
+      </label>
+      <p class="contact-honeypot" aria-hidden="true">
+        <label>Company<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
+      </p>
+      <p class="contact-status" role="status" aria-live="polite"></p>
+      <div class="contact-actions">
+        <button type="button" class="contact-cancel" data-close-contact>Cancel</button>
+        <button type="submit" class="contact-submit">Send</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     for (const video of document.querySelectorAll('video.publication-overlay')) {
       const preview = video.closest('.publication-preview');
@@ -397,6 +427,68 @@
         video.currentTime = 0;
       });
     }
+
+    // Replace FORM_ID after creating a Formspree form whose notification email is your Gmail.
+    // The inbox address stays in the Formspree dashboard and is not written into this page.
+    const CONTACT_ENDPOINT = "https://formspree.io/f/mkjbzbro";
+    const contactDialog = document.getElementById("contact-dialog");
+    const contactForm = document.getElementById("contact-form");
+    const contactStatus = contactForm.querySelector(".contact-status");
+    const contactSubmit = contactForm.querySelector(".contact-submit");
+
+    document.querySelector(".contact-open").addEventListener("click", () => {
+      contactStatus.textContent = "";
+      contactStatus.className = "contact-status";
+      contactDialog.showModal();
+    });
+
+    contactDialog.addEventListener("click", (event) => {
+      if (event.target === contactDialog) contactDialog.close();
+    });
+
+    for (const button of contactDialog.querySelectorAll("[data-close-contact]")) {
+      button.addEventListener("click", () => contactDialog.close());
+    }
+
+    contactForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      contactStatus.className = "contact-status";
+
+      if (!contactForm.reportValidity()) return;
+
+      if (CONTACT_ENDPOINT.endsWith("/FORM_ID")) {
+        contactStatus.textContent = "This contact form isn’t accepting messages yet.";
+        contactStatus.classList.add("is-error");
+        return;
+      }
+
+      contactSubmit.disabled = true;
+      contactStatus.textContent = "Sending…";
+
+      try {
+        const response = await fetch(CONTACT_ENDPOINT, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new FormData(contactForm),
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+          contactForm.reset();
+          contactStatus.textContent = "Sent. Thank you — I’ll reply by email.";
+          contactStatus.classList.add("is-success");
+        } else {
+          const detail = Array.isArray(data.errors) ? data.errors.map((item) => item.message).filter(Boolean).join(" ") : "";
+          contactStatus.textContent = detail || "Could not send the message. Please try again in a moment.";
+          contactStatus.classList.add("is-error");
+        }
+      } catch {
+        contactStatus.textContent = "Could not reach the form service. Check your connection and try again.";
+        contactStatus.classList.add("is-error");
+      } finally {
+        contactSubmit.disabled = false;
+      }
+    });
   </script>
 </body>
 
